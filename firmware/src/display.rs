@@ -9,7 +9,7 @@ use core::cell::RefCell;
 use display_panel::{ColorInversion, ColorOrder};
 use embassy_rp::gpio::{Input, Output};
 use embassy_rp::i2c::{Blocking as I2cBlocking, I2c};
-use embassy_rp::peripherals::I2C1;
+use embassy_rp::peripherals::I2C0;
 use embassy_rp::pwm::{Config as PwmConfig, Pwm};
 use embassy_time::{Duration, Instant, block_for};
 
@@ -55,7 +55,7 @@ pub struct PanelHw {
 }
 
 pub struct TouchHw {
-    pub i2c: I2c<'static, I2C1, I2cBlocking>,
+    pub i2c: I2c<'static, I2C0, I2cBlocking>,
     pub rst: Output<'static>,
 }
 
@@ -68,7 +68,7 @@ pub fn backlight_cfg(duty: u16) -> PwmConfig {
 }
 
 pub struct Touch {
-    i2c: I2c<'static, I2C1, I2cBlocking>,
+    i2c: I2c<'static, I2C0, I2cBlocking>,
 }
 
 impl Touch {
@@ -281,13 +281,11 @@ pub fn build(
     block_for(Duration::from_millis(10));
     tp_rst.set_high();
     block_for(Duration::from_millis(50));
-    let touch = Touch { i2c };
-    #[cfg(all(not(display_tp = "cst3530"), not(display_tp = "cst816d")))]
-    let touch = {
-        let mut touch = touch;
-        touch.normal_mode();
-        touch
-    };
+    let mut touch = Touch { i2c };
+    #[cfg(display_tp = "cst816d")]
+    {
+        let _ = touch.i2c.blocking_write(CST816D_ADDR, &[0xFE, 0xFF]);
+    }
 
     let hooks = DisplayHooks {
         bl,
