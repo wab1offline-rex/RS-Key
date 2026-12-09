@@ -586,11 +586,11 @@ fn main() {
             .or_else(|| disp_cfg.and_then(|b| b.display_tp_chip.clone()))
             .unwrap_or_else(|| "cst328".to_string());
         match chip.as_str() {
-            "cst328" | "cst3530" => {}
-            other => panic!("DISPLAY_TP_CHIP: {other:?} (want cst328 or cst3530)"),
+            "cst328" | "cst3530" | "cst816d" => {}
+            other => panic!("DISPLAY_TP_CHIP: {other:?} (want cst328, cst3530, or cst816d)"),
         }
         println!("cargo:rustc-cfg=display_tp=\"{chip}\"");
-        println!("cargo:rustc-check-cfg=cfg(display_tp, values(\"cst328\", \"cst3530\"))");
+        println!("cargo:rustc-check-cfg=cfg(display_tp, values(\"cst328\", \"cst3530\", \"cst816d\"))");
     }
 
     // Display knobs flow from `board.toml`/env var into PK_DISPLAY_*; any change
