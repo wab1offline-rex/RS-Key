@@ -294,7 +294,7 @@ const _: () = {
         BUILD_DISPLAY_BL_PIN,
     ];
     // Pins the panel's hard-wired PIO serial link (10/11) and I2C1 (6/7) own.
-    const HW_PINS: &[u8] = &[18, 19, 6, 7];
+    const HW_PINS: &[u8] = &[18, 19, 4, 5];
 
     const fn contains(hay: &[u8], needle: u8) -> bool {
         let mut i = 0;
@@ -1186,7 +1186,7 @@ async fn main(spawner: Spawner) {
 
         let mut i2c_cfg = I2cConfig::default();
         i2c_cfg.frequency = BUILD_DISPLAY_I2C_FREQ_HZ;
-        let i2c = I2c::new_blocking(p.I2C1, p.PIN_7, p.PIN_6, i2c_cfg);
+        let i2c = I2c::new_blocking(p.I2C0, p.PIN_5, p.PIN_4, i2c_cfg);
 
         let cs = Output::new(
             // SAFETY: a board-config panel pin that `main` hands to no other driver.
