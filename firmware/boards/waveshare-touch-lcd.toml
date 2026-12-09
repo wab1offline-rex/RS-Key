@@ -28,5 +28,5 @@ bl_pwm_slice = 7
 bl_pwm_channel = "B"
 # CST816D touch reset on GPIO13
 tp_chip = "cst816d"
-tp_rst = 13
+tp_rst = 28
 # 2-inch board has no separate wake button (touch-only wake)
