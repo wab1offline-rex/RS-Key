@@ -294,7 +294,7 @@ const _: () = {
         BUILD_DISPLAY_BL_PIN,
     ];
     // Pins the panel's hard-wired PIO serial link (10/11) and I2C1 (6/7) own.
-    const HW_PINS: &[u8] = &[10, 11, 6, 7];
+    const HW_PINS: &[u8] = &[18, 19, 6, 7];
 
     const fn contains(hay: &[u8], needle: u8) -> bool {
         let mut i = 0;
@@ -375,7 +375,7 @@ const _: () = assert!(
             BUILD_DISPLAY_BL_PWM_SLICE,
             BUILD_DISPLAY_BL_PWM_CHANNEL
         ),
-        (16, 0, 0) | (17, 0, 1) | (18, 1, 0) | (19, 1, 1) | (20, 2, 0) | (21, 2, 1)
+        (15, 7, 1) | (16, 0, 0) | (17, 0, 1) | (18, 1, 0) | (19, 1, 1) | (20, 2, 0) | (21, 2, 1)
     ),
     "unsupported backlight PWM config (BL_PIN, SLICE, CHANNEL) — \
      see the Pwm::new_output_* match in main.rs for the supported set"
@@ -1177,8 +1177,8 @@ async fn main(spawner: Spawner) {
         let spi = display::PioDisplayTx::new(
             &mut common,
             sm0,
-            p.PIN_10,
-            p.PIN_11,
+            p.PIN_18,
+            p.PIN_19,
             p.DMA_CH0,
             Irqs,
             BUILD_DISPLAY_SPI_FREQ_HZ,
@@ -1234,6 +1234,7 @@ async fn main(spawner: Spawner) {
                 BUILD_DISPLAY_BL_PWM_SLICE,
                 BUILD_DISPLAY_BL_PWM_CHANNEL,
             ) {
+                (15, 7, 1) => Pwm::new_output_b(p.PWM_SLICE7, p.PIN_15, cfg),
                 (16, 0, 0) => Pwm::new_output_a(p.PWM_SLICE0, p.PIN_16, cfg),
                 (17, 0, 1) => Pwm::new_output_b(p.PWM_SLICE0, p.PIN_17, cfg),
                 (18, 1, 0) => Pwm::new_output_a(p.PWM_SLICE1, p.PIN_18, cfg),
