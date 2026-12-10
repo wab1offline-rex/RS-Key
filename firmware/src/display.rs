@@ -77,22 +77,27 @@ impl Touch {
         let _ = self.i2c.blocking_write(CST328_ADDR, &[0xD1, 0x09]);
     }
 
-    #[cfg(display_tp = "cst816d")]
-    fn read_report(&mut self) -> Option<rsk_ui::Point> {
-        let mut buf = [0u8; 5];
-        match self.i2c.blocking_write_read(CST816D_ADDR, &[0x02], &mut buf) {
-            Ok(()) if buf[0] > 0 => {
-                let x = (((buf[1] & 0x0F) as u16) << 8) | (buf[2] as u16);
-                let y = (((buf[3] & 0x0F) as u16) << 8) | (buf[4] as u16);
-                if x < rsk_ui::PANEL_W && y < rsk_ui::PANEL_H {
-                    Some(rsk_ui::Point::new(x, y))
-                } else {
-                    None
-                }
-            }
-            _ => None,
-        }
-    }
+ #[cfg(display_tp = "cst816d")]
+ fn read_report(&mut self) -> Option<rsk_ui::Point> {
+     let mut buf = [0u8; 5];
+     match self.i2c.blocking_write_read(CST816D_ADDR, &[0x02], &mut buf) {
+         Ok(()) if buf[0] > 0 => {
+             let mut x = (((buf[1] & 0x0F) as u16) << 8) | (buf[2] as u16);
+             let mut y = (((buf[3] & 0x0F) as u16) << 8) | (buf[4] as u16);
+             if x < rsk_ui::PANEL_W && y < rsk_ui::PANEL_H {
+                 // Enlarge top-left back button hit area for 2-inch screen
+                 if x < 75 && y < 55 {
+                     x = 24;
+                     y = 20;
+                 }
+                 Some(rsk_ui::Point::new(x, y))
+             } else {
+                 None
+             }
+         }
+         _ => None,
+     }
+ }
 
     #[cfg(all(not(display_tp = "cst3530"), not(display_tp = "cst816d")))]
     fn read_report(&mut self) -> Option<rsk_ui::Point> {
