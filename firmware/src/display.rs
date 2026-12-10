@@ -85,10 +85,10 @@ impl Touch {
              let mut x = (((buf[1] & 0x0F) as u16) << 8) | (buf[2] as u16);
              let mut y = (((buf[3] & 0x0F) as u16) << 8) | (buf[4] as u16);
              if x < rsk_ui::PANEL_W && y < rsk_ui::PANEL_H {
-                 // Enlarge top-left back button hit area for 2-inch screen
-                 if x < 75 && y < 55 {
+                 // Enlarge top-left title-bar back button hit area for 2-inch screen
+                 if x < 75 && (20..75).contains(&y) {
                      x = 24;
-                     y = 20;
+                     y = 46;
                  }
                  Some(rsk_ui::Point::new(x, y))
              } else {
