@@ -643,6 +643,7 @@ pub struct SettingsView {
     pub backup_sealed: bool,
     /// Whether the PIN pad scrambles its digits — the Security page's row shows On / Off.
     pub scramble_pin: bool,
+    pub touch_as_key: bool,
 }
 
 /// An entry on the settings Root list — the three domains, in display order.
@@ -671,6 +672,7 @@ pub enum DisplayEntry {
     /// Touch / presence-confirm timeout — how long a touch request waits for a tap (and how
     /// long a revealed PIN stays lit).
     Timeout,
+    TouchAsKey,
 }
 
 /// An entry on the Security sub-page list.
@@ -739,7 +741,7 @@ pub const fn settings_row_entry(i: u16) -> RootEntry {
 }
 
 /// Number of Display sub-page rows (Brightness / Display sleep / Touch timeout).
-pub const DISPLAY_ROWS: u16 = 3;
+pub const DISPLAY_ROWS: u16 = 4;
 
 /// The Display entry on row `i`, in list order (the two screen-output knobs first, then the
 /// touch timeout).
@@ -747,7 +749,8 @@ pub const fn display_row_entry(i: u16) -> DisplayEntry {
     match i {
         0 => DisplayEntry::Brightness,
         1 => DisplayEntry::Sleep,
-        _ => DisplayEntry::Timeout,
+        2 => DisplayEntry::Timeout,
+        _ => DisplayEntry::TouchAsKey,
     }
 }
 
