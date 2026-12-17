@@ -70,9 +70,15 @@ where
 
     /// The standard-key BOOTSEL typed-ticket gesture has no analogue on the touch
     /// board (the screen is the interface), so the click-counter never fires.
-    pub fn poll_pressed(&mut self) -> bool {
-        false
-    }
+ pub fn poll_pressed(&mut self) -> bool {
+     if TOUCH_AS_KEY_ONESHOT.load(Ordering::Relaxed) {
+         if self.ui.borrow_mut().touch.read().is_some() {
+             TOUCH_AS_KEY_ONESHOT.store(false, Ordering::Relaxed);
+             return true;
+         }
+     }
+     false
+ }
 
     /// Render `confirm` and block-wait for an Allow/Deny tap, a `CTAPHID_CANCEL`,
     /// or the presence timeout, then hand the panel back to the status loop. Sets
@@ -119,7 +125,12 @@ where
                 if u.sleep_button_pressed() {
                     break Outcome::Cancelled;
                 }
-                match u.touch.read().and_then(rsk_ui::hit_confirm) {
+            let raw_touch = u.touch.read();
+            if TOUCH_AS_KEY_ONESHOT.load(Ordering::Relaxed) && raw_touch.is_some() {
+                TOUCH_AS_KEY_ONESHOT.store(false, Ordering::Relaxed);
+                break Outcome::Confirmed;
+            }
+            match raw_touch.and_then(rsk_ui::hit_confirm) {
                     Some(Button::Deny) => break Outcome::Declined,
                     Some(Button::Allow) => {
                         let held = hold_start.get_or_insert_with(Instant::now).elapsed();
