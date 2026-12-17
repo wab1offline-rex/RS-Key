@@ -38,7 +38,7 @@
 extern crate alloc;
 
 use core::cell::RefCell;
-use core::sync::atomic::{AtomicU32, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 #[cfg(not(test))]
 use embassy_time::block_for;
@@ -235,6 +235,9 @@ const DEFAULT_SLEEP_MS: u32 = rsk_ui::settings_store::DEFAULT_SLEEP_SECS as u32 
 /// Display-sleep timeout in ms, edited live by the menu. `0` = Off (never blanks).
 /// Read each tick by the ambient loop; reboot reseeds the default.
 static SLEEP_TIMEOUT_MS: AtomicU32 = AtomicU32::new(DEFAULT_SLEEP_MS);
+/// One-shot flag: when true, tapping anywhere on screen satisfies a presence check
+/// (e.g., KeePassXC HMAC-SHA1 challenge-response) and immediately resets to false.
+pub(crate) static TOUCH_AS_KEY_ONESHOT: AtomicBool = AtomicBool::new(false);
 
 /// ms-since-boot of the last user interaction (touch / wake button) or host ceremony —
 /// the display-sleep countdown is measured from here. Bumped by [`note_activity`].
