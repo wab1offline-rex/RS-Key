@@ -63,6 +63,11 @@ fn settings_display(p: rsk_ui::Point) -> Nav {
         Some(DisplayEntry::Brightness) => Nav::Goto(SettingsPage::Brightness),
         Some(DisplayEntry::Sleep) => Nav::Goto(SettingsPage::Sleep),
         Some(DisplayEntry::Timeout) => Nav::Goto(SettingsPage::Timeout),
+        Some(DisplayEntry::TouchAsKey) => {
+            let cur = TOUCH_AS_KEY_ONESHOT.load(Ordering::Relaxed);
+            TOUCH_AS_KEY_ONESHOT.store(!cur, Ordering::Relaxed);
+            Nav::Stay
+        }
         None => Nav::Idle,
     }
 }
@@ -110,6 +115,7 @@ where
             fido_pin_set,
             backup_sealed,
             scramble_pin: self.scramble_pin,
+            touch_as_key: TOUCH_AS_KEY_ONESHOT.load(Ordering::Relaxed),
         };
         let _ = rsk_ui::render(&mut self.frame(), &Screen::Settings(view));
         self.shown = None;
