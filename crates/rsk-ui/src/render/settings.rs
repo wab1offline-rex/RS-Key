@@ -17,7 +17,7 @@ pub(super) fn settings<D: DrawTarget<Color = Rgb565>>(
 ) -> Result<(), D::Error> {
     match v.page {
         SettingsPage::Root => settings_root(t, v.version),
-        SettingsPage::Display => settings_display(t),
+        SettingsPage::Display => settings_display(t, v.touch_as_key),
         SettingsPage::Brightness => settings_brightness(t, v.brightness),
         SettingsPage::Timeout => settings_timeout(t, v.timeout_secs),
         SettingsPage::Sleep => settings_sleep(t, v.sleep_secs),
@@ -71,11 +71,12 @@ fn settings_root<D: DrawTarget<Color = Rgb565>>(t: &mut D, version: u16) -> Resu
 /// The Display sub-page: the three panel/interaction knobs — Brightness, Display sleep, and
 /// the Touch timeout — each drilling into its −/+ adjust page (which backs out to here). The
 /// title-bar back chevron returns to the Root list; no nav (a sub-page).
-fn settings_display<D: DrawTarget<Color = Rgb565>>(t: &mut D) -> Result<(), D::Error> {
+fn settings_display<D: DrawTarget<Color = Rgb565>>(
+    t: &mut D,
+    touch_as_key: bool,
+) -> Result<(), D::Error> {
     status_bar(t)?;
     title_bar(t, "Display", theme::ACCENT, true)?;
-    // Row order must match [`crate::display_row_entry`] — paint and tap-dispatch share
-    // `settings_row_rect(i)`.
     components::rect_card(t, settings_row_rect(0))?;
     components::rect_row(
         t,
@@ -102,6 +103,19 @@ fn settings_display<D: DrawTarget<Color = Rgb565>>(t: &mut D) -> Result<(), D::E
         "Touch timeout",
         None,
         true,
+    )?;
+    components::rect_card(t, settings_row_rect(3))?;
+    components::rect_row(
+        t,
+        settings_row_rect(3),
+        Glyph::Key,
+        "Touch = Key",
+        Some(if touch_as_key {
+            ("On", theme::OK)
+        } else {
+            ("Off", theme::MUTED)
+        }),
+        false,
     )
 }
 
